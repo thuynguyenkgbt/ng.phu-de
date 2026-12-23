@@ -169,17 +169,6 @@ jobs:
                   return b
               }
 
-              private fun row(root: LinearLayout, vararg views: View) {
-                  val r = LinearLayout(this)
-                  r.orientation = LinearLayout.HORIZONTAL
-                  for (v in views) {
-                      val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                      lp.rightMargin = dp(8)
-                      r.addView(v, lp)
-                  }
-                  root.addView(r)
-              }
-
               private fun section(root: LinearLayout, title: String) {
                   val tv = TextView(this)
                   tv.text = title
@@ -352,7 +341,25 @@ jobs:
                   note.textSize = 14f
                   note.setTextColor(Color.parseColor("#333333"))
                   root.addView(note)
-                  root.addView(blueButton("Bật dịch") { start() })
+
+                  val rowBtns = LinearLayout(this)
+                  rowBtns.orientation = LinearLayout.HORIZONTAL
+
+                  val startBtn = blueButton("Bật dịch") { start() }
+                  val stopBtn = blueButton("■ Dừng") {
+                      val i = Intent(this, CaptureService::class.java)
+                      i.action = "STOP"
+                      startService(i)
+                      toast("Đã dừng")
+                  }
+
+                  val lp1 = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  val lp2 = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  lp1.rightMargin = dp(8)
+                  rowBtns.addView(startBtn, lp1)
+                  rowBtns.addView(stopBtn, lp2)
+                  root.addView(rowBtns)
+
                   status = TextView(this)
                   status.textSize = 14f
                   status.setTextColor(Color.parseColor("#1667D9"))
@@ -478,7 +485,6 @@ jobs:
           import android.os.Looper
           import android.util.DisplayMetrics
           import android.view.Gravity
-          import android.view.MotionEvent
           import android.view.View
           import android.view.WindowManager
           import android.widget.LinearLayout
@@ -504,7 +510,6 @@ jobs:
               private var rec: TextRecognizer? = null
               private var ov: LinearLayout? = null
               private var pill: TextView? = null
-              private var box: View? = null
               private lateinit var wm: WindowManager
               private val translators = HashMap<String, Translator>()
               private var w = 0
@@ -780,9 +785,7 @@ jobs:
                       tvS.setTextColor(Color.parseColor("#DDDDDD"))
                       tvS.gravity = Gravity.CENTER
                       tvS.maxLines = 2
-                      if (stroke == 0) {
-                          tvS.setShadowLayer(6f, 0f, 0f, Color.BLACK)
-                      }
+                      if (stroke == 0) tvS.setShadowLayer(6f, 0f, 0f, Color.BLACK)
                       t.addView(tvS)
                   }
 
@@ -798,12 +801,8 @@ jobs:
                       3 -> tv.setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                       else -> tv.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
                   }
-                  if (stroke == 0) {
-                      tv.setShadowLayer(8f, 0f, 0f, Color.BLACK)
-                  }
-                  if (bg == 0) {
-                      tv.setBackgroundColor(bgColorWithAlpha)
-                  }
+                  if (stroke == 0) tv.setShadowLayer(8f, 0f, 0f, Color.BLACK)
+                  if (bg == 0) tv.setBackgroundColor(bgColorWithAlpha)
                   t.addView(tv)
                   t.visibility = View.VISIBLE
               }
